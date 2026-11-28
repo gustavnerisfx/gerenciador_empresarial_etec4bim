@@ -34,7 +34,7 @@
                         <a href="#" class="social-icon" title="Instagram" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i></a>
                         <a href="#" class="social-icon" title="YouTube" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i></a>
                         <a href="#" class="social-icon" title="LinkedIn" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin-in"></i></a>
-                        <a href="https://github.com/gustavnerisfx/projeto_3bim_gerentecrud" class="social-icon" title="GitHub" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i></a>
+                        <a href="https://github.com/gustavnerisfx/gerenciador_empresarial_etec4bim" class="social-icon" title="GitHub" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i></a>
                         <a href="mailto:gustavonerissilva0gmail.com" class="social-icon" title="E-mail"><i class="fa-solid fa-envelope"></i></a>
                     </div>
                 </div>

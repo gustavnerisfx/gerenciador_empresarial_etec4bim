@@ -1,16 +1,16 @@
 <?php
 
 /** O nome do banco de dados*/
-define("DB_NAME", "");
+define("DB_NAME", "databanco");
 
 /** Usuário do banco de dados MySQL */
-define("DB_USER", "");
+define("DB_USER", "root");
 
 /** Senha do banco de dados MySQL */
 define("DB_PASSWORD", "");
 
 /** nome do host do MySQL */
-define("DB_HOST", "");
+define("DB_HOST", "localhost");
 
 
 if ( !defined("ABSPATH") ) 
@@ -18,7 +18,7 @@ if ( !defined("ABSPATH") )
 
 
 if (!defined("BASEURL")) {
-    define("BASEURL", "/");
+    define("BASEURL", "/projeto_pw4bim/");
 }
 
 

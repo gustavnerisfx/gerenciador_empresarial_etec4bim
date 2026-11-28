@@ -2,7 +2,6 @@
 require_once __DIR__ . '/../config.php';
 require_once DBAPI;
 
-// Inicia a sessão com configurações de segurança.
 if (session_status() === PHP_SESSION_NONE) {
     $https = !empty($_SERVER['HTTPS'])
         && $_SERVER['HTTPS'] !== 'off';
@@ -21,7 +20,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Identifica o usuário pela sessão e consulta o banco.
 function usuario_atual(): ?array
 {
     static $consultado = false;
@@ -89,13 +87,11 @@ function usuario_atual(): ?array
     return $usuario;
 }
 
-// Verifica se alguém está autenticado.
 function esta_logado(): bool
 {
     return usuario_atual() !== null;
 }
 
-// Verifica se o usuário é administrador.
 function eh_admin(): bool
 {
     $usuario = usuario_atual();
@@ -104,7 +100,6 @@ function eh_admin(): bool
         && $usuario['perfil'] === 'admin';
 }
 
-// Exige autenticação para continuar.
 function exigir_login(): void
 {
     if (!esta_logado()) {
@@ -122,7 +117,6 @@ function exigir_login(): void
     }
 }
 
-// Restringe o acesso aos administradores.
 function exigir_admin(): void
 {
     if (!eh_admin()) {

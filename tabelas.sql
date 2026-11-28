@@ -53,6 +53,9 @@ CREATE TABLE IF NOT EXISTS `customers` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+ALTER TABLE `customers`
+ADD COLUMN `foto` VARCHAR(100) NULL AFTER `id`;
+
 -- Para cadastrar o primeiro administrador, use um INSERT com hash seguro
 -- produzido via password_hash() e um valor de perfil = 'admin'.
 -- Não armazene senhas em texto puro no banco.

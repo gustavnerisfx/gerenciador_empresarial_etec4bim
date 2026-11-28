@@ -33,8 +33,6 @@ include HEADER_TEMPLATE;
       <input type="hidden" name="csrf_token" value="<?= esc_gerente(token_formulario()); ?>">
       <div class="card shadow-sm form-card">
         <div class="card-body">
-          <p class="crud-form-note">Preencha todos os campos, exceto os indicados como opcionais.</p>
-
           <h5 class="text-muted mb-3">Dados pessoais</h5>
           <div class="row g-3">
             <div class="col-12 col-lg-4">

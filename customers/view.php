@@ -8,11 +8,35 @@ include HEADER_TEMPLATE;
   <div class="col-12 col-xl-8 col-xxl-7">
     <div class="card shadow-sm form-card">
       <div class="card-body">
+
+
         <div class="view-header text-center">
-          <i class="fa-solid fa-circle-user view-avatar-placeholder"></i>
-          <h2 class="view-nome"><?= esc_cliente($customer['name']); ?></h2>
-          <span class="view-id">Cliente #<?= (int) $customer['id']; ?></span>
+
+          <?php if (
+            !empty($customer['foto']) &&
+            is_file(UPLOAD_PATH . basename($customer['foto']))
+          ): ?>
+
+            <img
+              src="<?= htmlspecialchars(UPLOAD_URL . rawurlencode(basename($customer['foto'])), ENT_QUOTES, 'UTF-8'); ?>"
+              alt="Foto de <?= htmlspecialchars($customer['name']); ?>" class="view-avatar">
+
+          <?php else: ?>
+
+            <i class="fa-solid fa-circle-user view-avatar-placeholder"></i>
+
+          <?php endif; ?>
+
+          <h2 class="view-nome">
+            <?= htmlspecialchars($customer['name']); ?>
+          </h2>
+
+          <span class="view-id">
+            Gerente #<?= (int) $customer['id']; ?>
+          </span>
+
         </div>
+
 
         <hr class="my-4">
         <h5 class="text-muted mb-3">Dados pessoais</h5>
@@ -74,11 +98,13 @@ include HEADER_TEMPLATE;
         <div class="row g-3">
           <div class="col-md-6 view-field">
             <span class="view-label">Data de cadastro</span>
-            <span class="view-value"><?= esc_cliente(formatadata_cliente($customer['created'], 'd/m/Y H:i:s')); ?></span>
+            <span
+              class="view-value"><?= esc_cliente(formatadata_cliente($customer['created'], 'd/m/Y H:i:s')); ?></span>
           </div>
           <div class="col-md-6 view-field">
             <span class="view-label">Última modificação</span>
-            <span class="view-value"><?= esc_cliente(formatadata_cliente($customer['modified'], 'd/m/Y H:i:s')); ?></span>
+            <span
+              class="view-value"><?= esc_cliente(formatadata_cliente($customer['modified'], 'd/m/Y H:i:s')); ?></span>
           </div>
         </div>
       </div>

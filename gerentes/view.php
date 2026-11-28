@@ -6,12 +6,12 @@ include(HEADER_TEMPLATE);
 
 ?>
 
-
 <div class="container1 row justify-content-center mb-5">
 	<div class="col-12 col-xl-8 col-xxl-7">
 
 		<?php if (!empty($_SESSION["message"])): ?>
-			<div class="alert alert-<?php echo htmlspecialchars($_SESSION["type"] ?? "danger", ENT_QUOTES, "UTF-8"); ?> alert-dismissible fade show" role="alert">
+			<div class="alert alert-<?php echo htmlspecialchars($_SESSION["type"] ?? "danger", ENT_QUOTES, "UTF-8"); ?> alert-dismissible fade show"
+				role="alert">
 				<?php echo htmlspecialchars($_SESSION["message"], ENT_QUOTES, "UTF-8"); ?>
 				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 			</div>
@@ -21,17 +21,33 @@ include(HEADER_TEMPLATE);
 		<div class="card shadow-sm form-card">
 			<div class="card-body">
 
+
 				<div class="view-header text-center">
-					<?php if (!empty($gerente["foto"])): ?>
-						<img src="<?php echo htmlspecialchars(UPLOAD_URL . rawurlencode(basename($gerente['foto'])), ENT_QUOTES, "UTF-8"); ?>"
-							alt="Foto de <?php echo htmlspecialchars($gerente['nome']); ?>" class="view-avatar">
+
+					<?php if (
+						!empty($gerente['foto']) &&
+						is_file(UPLOAD_PATH . basename($gerente['foto']))
+					): ?>
+
+						<img src="<?= htmlspecialchars(UPLOAD_URL . rawurlencode(basename($gerente['foto'])), ENT_QUOTES, 'UTF-8'); ?>"
+							alt="Foto de <?= htmlspecialchars($gerente['nome']); ?>" class="view-avatar">
+
 					<?php else: ?>
+
 						<i class="fa-solid fa-circle-user view-avatar-placeholder"></i>
+
 					<?php endif; ?>
 
-					<h2 class="view-nome"><?php echo htmlspecialchars($gerente["nome"]); ?></h2>
-					<span class="view-id">Gerente #<?php echo $gerente["id"]; ?></span>
+					<h2 class="view-nome">
+						<?= htmlspecialchars($gerente['nome']); ?>
+					</h2>
+
+					<span class="view-id">
+						Gerente #<?= (int) $gerente['id']; ?>
+					</span>
+
 				</div>
+
 
 				<hr class="my-4">
 

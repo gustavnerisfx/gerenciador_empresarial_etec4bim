@@ -21,13 +21,21 @@ include HEADER_TEMPLATE;
       <?php unset($_SESSION['message'], $_SESSION['type']); ?>
     <?php endif; ?>
 
-    <form class="crud-form" action="edit.php?id=<?= (int) $customer['id']; ?>" method="post">
+    <form class="crud-form" action="edit.php?id=<?= (int) $customer['id']; ?>" method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="<?= esc_cliente(csrf_cliente()); ?>">
       <div class="card shadow-sm form-card">
         <div class="card-body">
           <p class="crud-form-note">Preencha todos os campos, exceto os indicados como opcionais.</p>
           <h5 class="text-muted mb-3">Dados pessoais</h5>
           <div class="row g-3">
+            <div class="col-12 col-lg-4">
+              <label for="foto" class="form-label">Foto (opcional)</label>
+              <input type="file" class="form-control" id="foto" data-validar="foto" name="foto" accept="image/jpeg,image/png,image/gif,image/webp"
+                onchange="previewFoto(this, 'foto-preview')">
+              <img id="foto-preview" src="<?php echo !empty($customer['foto']) ? htmlspecialchars(UPLOAD_URL . rawurlencode(basename($customer['foto'])), ENT_QUOTES, 'UTF-8') : ''; ?>"
+                alt="Pré-visualização" onerror="this.style.display='none'"
+                style="<?php echo !empty($customer['foto']) ? '' : 'display:none;'; ?> margin-top:10px; max-width:100px; max-height:100px; border-radius:6px; object-fit:cover;">
+            </div>
             <div class="col-12">
               <label for="name" class="form-label">Nome completo</label>
               <input type="text" class="form-control" id="name" name="customers[name]" maxlength="255"

@@ -91,6 +91,67 @@ function colunas_pesquisa_cliente()
     return ['name', 'cpf_cnpj', 'address', 'hood', 'zip_code', 'city', 'state', 'phone', 'mobile', 'ie'];
 }
 
+// Recebe uma foto opcional e guarda apenas o nome do arquivo no banco.
+function foto_cliente($campo = 'foto'): ?string
+{
+    if (!isset($_FILES[$campo])) {
+        return null;
+    }
+
+    $arquivo = $_FILES[$campo];
+    if (!is_array($arquivo) || !isset($arquivo['error']) || !is_int($arquivo['error'])) {
+        throw new RuntimeException('Envio de foto inválido.');
+    }
+    if ($arquivo['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($arquivo['error'] !== UPLOAD_ERR_OK ||
+        !is_string($arquivo['tmp_name'] ?? null) ||
+        !is_uploaded_file($arquivo['tmp_name'])) {
+        throw new RuntimeException('Erro ao receber a foto do cliente.');
+    }
+
+    $tamanho = filesize($arquivo['tmp_name']);
+    if ($tamanho === false || $tamanho < 1 || $tamanho > 5 * 1024 * 1024) {
+        throw new RuntimeException('A foto deve ter no máximo 5 MB e não pode estar vazia.');
+    }
+
+    $permitidos = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/webp' => 'webp'
+    ];
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($arquivo['tmp_name']);
+    $imagem = @getimagesize($arquivo['tmp_name']);
+    if (!isset($permitidos[$mime]) || $imagem === false || ($imagem['mime'] ?? '') !== $mime) {
+        throw new RuntimeException('Foto inválida. Utilize JPG, PNG, GIF ou WEBP.');
+    }
+
+    // Usa a mesma pasta img/ dos gerentes, definida no config.php.
+    if (!is_dir(UPLOAD_PATH) && !mkdir(UPLOAD_PATH, 0755, true) && !is_dir(UPLOAD_PATH)) {
+        throw new RuntimeException('Não foi possível criar a pasta de fotos.');
+    }
+
+    $nome = 'cliente_' . bin2hex(random_bytes(16)) . '.' . $permitidos[$mime];
+    if (!move_uploaded_file($arquivo['tmp_name'], UPLOAD_PATH . $nome)) {
+        throw new RuntimeException('Não foi possível salvar a foto do cliente.');
+    }
+    return $nome;
+}
+
+// Remove somente arquivos gerados pelo upload de clientes.
+function remover_foto_cliente($nome): void
+{
+    if (!is_string($nome) || !preg_match('/\Acliente_[a-f0-9]{32}\.(jpg|png|gif|webp)\z/', $nome)) {
+        return;
+    }
+    $arquivo = UPLOAD_PATH . $nome;
+    if (is_file($arquivo) && !is_link($arquivo) && !@unlink($arquivo)) {
+        error_log('[TECH AERO] Não foi possível remover a foto de cliente: ' . $nome);
+    }
+}
+
 function preparar_dados_cliente($entrada)
 {
     if (!is_array($entrada)) {
@@ -188,12 +249,14 @@ function view($id = null)
 function add()
 {
     global $customer;
+    exigir_login();
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         return;
     }
 
     $entrada = $_POST['customers'] ?? [];
     $customer = cadastro_reexibir($entrada, ['name','cpf_cnpj','birthdate','address','hood','zip_code','city','state','phone','mobile','ie']);
+    $foto = null;
     try {
         validar_csrf_cliente();
         $dados = preparar_dados_cliente($entrada);
@@ -201,17 +264,28 @@ function add()
         $dados['created'] = $agora;
         $dados['modified'] = $agora;
 
+        $foto = foto_cliente();
+        $dados['foto'] = $foto;
+
         if (save('customers', $dados)) {
             redirecionar_cliente();
         }
+        // Se o INSERT falhar, não deixa um arquivo sem registro.
+        remover_foto_cliente($foto);
     } catch (Exception $e) {
+        remover_foto_cliente($foto);
         avisar_cliente($e->getMessage());
+    } catch (Throwable $e) {
+        remover_foto_cliente($foto);
+        error_log($e->getMessage());
+        avisar_cliente('Não foi possível cadastrar o cliente.');
     }
 }
 
 function edit()
 {
     global $customer;
+    exigir_login();
     $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if (!$id) {
         redirecionar_cliente('Cliente inválido.');
@@ -229,20 +303,39 @@ function edit()
 
     $entrada = is_array($_POST['customers'] ?? null) ? $_POST['customers'] : [];
     $customer = array_merge($atual, cadastro_reexibir($entrada, ['name','cpf_cnpj','birthdate','address','hood','zip_code','city','state','phone','mobile','ie']));
+    $foto = null;
     try {
         validar_csrf_cliente();
         $dados = preparar_dados_cliente($entrada);
         $dados['modified'] = (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d H:i:s');
+
+        $foto = foto_cliente();
+        // Sem novo arquivo, mantém a foto atual no banco.
+        if ($foto !== null) {
+            $dados['foto'] = $foto;
+        }
+
         if (update('customers', $id, $dados)) {
+            // Apaga a foto anterior somente após confirmar o UPDATE.
+            if ($foto !== null) {
+                remover_foto_cliente($atual['foto'] ?? null);
+            }
             redirecionar_cliente();
         }
+        remover_foto_cliente($foto);
     } catch (Exception $e) {
+        remover_foto_cliente($foto);
         avisar_cliente($e->getMessage());
+    } catch (Throwable $e) {
+        remover_foto_cliente($foto);
+        error_log($e->getMessage());
+        avisar_cliente('Não foi possível editar o cliente.');
     }
 }
 
 function delete($id = null)
 {
+    exigir_login();
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         redirecionar_cliente('Exclusão permitida somente por formulário.');
     }
@@ -252,12 +345,18 @@ function delete($id = null)
         if (!$id) {
             throw new Exception('Cliente inválido.');
         }
-        if (!find('customers', $id)) {
+        $atual = find('customers', $id);
+        if (!$atual) {
             throw new Exception('Cliente não encontrado.');
         }
-        remove('customers', $id);
+        if (remove('customers', $id)) {
+            remover_foto_cliente($atual['foto'] ?? null);
+        }
     } catch (Exception $e) {
         avisar_cliente($e->getMessage());
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        avisar_cliente('Não foi possível excluir o cliente.');
     }
     redirecionar_cliente();
 }

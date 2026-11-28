@@ -1,13 +1,30 @@
 <?php
 // Camada de acesso ao banco: somente tabelas e colunas conhecidas podem integrar SQL dinâmico.
+
 function campos_banco(): array
 {
     return [
-        'gerentes' => ['id', 'foto', 'nome', 'cpf', 'datanasc', 'depto', 'cep', 'cidade', 'estado', 'bairro', 'endereco', 'telefone', 'celular', 'created', 'modified'],
-        'customers' => ['id', 'name', 'cpf_cnpj', 'birthdate', 'address', 'hood', 'zip_code', 'city', 'state', 'phone', 'mobile', 'ie', 'created', 'modified'],
-        'usuarios' => ['id', 'nome', 'user', 'password', 'foto', 'perfil'],
+        'gerentes' => [
+            'id', 'foto', 'nome', 'cpf', 'datanasc',
+            'depto', 'cep', 'cidade', 'estado', 'bairro',
+            'endereco', 'telefone', 'celular',
+            'created', 'modified'
+        ],
+
+        'customers' => [
+            'id', 'foto', 'name', 'cpf_cnpj',
+            'birthdate', 'address', 'hood', 'zip_code',
+            'city', 'state', 'phone', 'mobile', 'ie',
+            'created', 'modified'
+        ],
+
+        'usuarios' => [
+            'id', 'nome', 'user', 'password',
+            'foto', 'perfil'
+        ],
     ];
 }
+
 
 function tabela_sql(string $tabela): string
 {

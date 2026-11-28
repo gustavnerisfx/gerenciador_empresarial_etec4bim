@@ -14,8 +14,7 @@ include HEADER_TEMPLATE;
       <!-- Pesquisa: disponível para todos -->
       <form action="index.php" method="get" class="flex-grow-1" style="max-width:480px;min-width:240px;">
         <div class="input-group">
-          <input type="text" name="q" class="form-control"
-            placeholder="Pesquisar por nome, CPF/CNPJ, cidade..."
+          <input type="text" name="q" class="form-control" placeholder="Pesquisar por nome, CPF/CNPJ, cidade..."
             value="<?= esc_cliente($termo_pesquisa); ?>">
 
           <button type="submit" class="btn btn-secondary">
@@ -51,7 +50,8 @@ include HEADER_TEMPLATE;
 
     <!-- Mensagens do sistema -->
     <?php if (!empty($_SESSION['message'])): ?>
-      <div class="alert alert-<?= esc_cliente($_SESSION['type'] ?? 'danger'); ?> alert-dismissible fade show" role="alert">
+      <div class="alert alert-<?= esc_cliente($_SESSION['type'] ?? 'danger'); ?> alert-dismissible fade show"
+        role="alert">
         <?= esc_cliente($_SESSION['message']); ?>
 
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
@@ -66,8 +66,9 @@ include HEADER_TEMPLATE;
         <table class="table table-hover align-middle mb-0">
           <thead>
             <tr>
+              <th width="60">Foto</th>
               <th width="60">ID</th>
-              <th>Nome</th>
+              <th width="25%">Nome</th>
               <th>CPF/CNPJ</th>
               <th>Município/UF</th>
               <th>Contato</th>
@@ -80,6 +81,27 @@ include HEADER_TEMPLATE;
             <?php if ($customers): ?>
               <?php foreach ($customers as $customer): ?>
                 <tr>
+
+                  <td>
+                    <?php if (!empty($customer['foto'])): ?>
+
+                      <img src="<?= htmlspecialchars(
+                        UPLOAD_URL . $customer['foto'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                      ); ?>" alt="Foto de <?= htmlspecialchars(
+                         $customer['name'],
+                         ENT_QUOTES,
+                         'UTF-8'
+                       ); ?>"
+                        style="width:49px;height:49px;object-fit:cover;border-radius:50%;">
+
+                    <?php else: ?>
+
+                      <i class="fa-solid fa-circle-user fa-2x text-secondary"></i>
+
+                    <?php endif; ?>
+                  </td>
 
                   <!-- ID -->
                   <td class="text-muted">
@@ -115,11 +137,8 @@ include HEADER_TEMPLATE;
                   <td class="actions text-end">
 
                     <!-- Visualizar: disponível para todos -->
-                    <a
-                      href="view.php?id=<?= (int) $customer['id']; ?>"
-                      class="btn btn-sm btn-custom mt-2 mb-2"
-                      title="Visualizar"
-                    >
+                    <a href="view.php?id=<?= (int) $customer['id']; ?>" class="btn btn-sm btn-custom mt-2 mb-2"
+                      title="Visualizar">
                       <i class="fa fa-eye"></i>
                       Visualizar
                     </a>
@@ -127,25 +146,16 @@ include HEADER_TEMPLATE;
                     <!-- Editar e excluir: somente usuários logados -->
                     <?php if (esta_logado()): ?>
 
-                      <a
-                        href="edit.php?id=<?= (int) $customer['id']; ?>"
-                        class="btn btn-sm btn-custom mt-2 mb-2"
-                        title="Editar"
-                      >
+                      <a href="edit.php?id=<?= (int) $customer['id']; ?>" class="btn btn-sm btn-custom mt-2 mb-2"
+                        title="Editar">
                         <i class="fa fa-pencil"></i>
                         Editar
                       </a>
 
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-custom mt-2 mb-2"
-                        data-bs-toggle="modal"
-                        data-bs-target="#delete-modal"
-                        data-delete-type="cliente"
+                      <button type="button" class="btn btn-sm btn-custom mt-2 mb-2" data-bs-toggle="modal"
+                        data-bs-target="#delete-modal" data-delete-type="cliente"
                         data-delete-id="<?= (int) $customer['id']; ?>"
-                        data-delete-name="<?= esc_cliente($customer['name']); ?>"
-                        title="Excluir"
-                      >
+                        data-delete-name="<?= esc_cliente($customer['name']); ?>" title="Excluir">
                         <i class="fa fa-trash"></i>
                         Excluir
                       </button>
@@ -183,7 +193,7 @@ include HEADER_TEMPLATE;
 <?php
 // Carrega o modal somente para usuários autenticados
 if (esta_logado()) {
-    include 'modal.php';
+  include 'modal.php';
 }
 
 include FOOTER_TEMPLATE;
