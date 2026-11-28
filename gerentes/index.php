@@ -97,7 +97,7 @@ include HEADER_TEMPLATE;
                             <th>Departamento</th>
                             <th>Contato</th>
                             <th>Atualizado em</th>
-                            <th class="text-end">Opções</th>
+                            <th>Opções</th>
                         </tr>
                     </thead>
 
